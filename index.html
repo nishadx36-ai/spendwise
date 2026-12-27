@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpendWise · Personal finance</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#dashboard"><span class="mark">₹</span> SpendWise</a>
+    <nav aria-label="Main navigation">
+      <button data-view="dashboard">Overview</button>
+      <button data-view="transactions">Transactions</button>
+      <button data-view="budget">Budgets</button>
+      <button data-view="analytics">Analytics</button>
+    </nav>
+    <button id="themeBtn" class="secondary" aria-label="Switch color theme">Dark mode</button>
+  </header>
+  <main>
+    <div class="page-head">
+      <div><p class="eyebrow">PERSONAL FINANCE</p><h1 id="pageTitle">Overview</h1><p id="pageSubtitle" class="muted">Your financial picture at a glance.</p></div>
+      <div class="toolbar">
+        <label>Month <input type="month" id="monthPicker" required></label>
+        <button id="addExpenseBtn" class="primary">+ Add expense</button>
+        <button id="addIncomeBtn" class="secondary">+ Add income</button>
+      </div>
+    </div>
+    <div id="welcomeBanner" class="banner" hidden>Start tracking your finances or explore with sample data. <button id="loadSampleBtn">Load sample data</button></div>
+    <div id="sampleBanner" class="banner" hidden>Sample transactions are included. <button id="removeSampleBtn">Remove samples</button></div>
+    <div id="budgetAlert" class="banner warning" role="status" hidden></div>
+    <section id="view-dashboard" class="view">
+      <div class="balance"><span>Monthly balance</span><output id="cardBalance">₹0</output><small>All-time balance <b id="allTimeBalance">₹0</b></small></div>
+      <div class="stats">
+        <div><span>Income</span><b id="cardIncome">₹0</b></div>
+        <div><span>Expenses</span><b id="cardExpense">₹0</b></div>
+        <div><span>Budget remaining</span><b id="cardBudget">Not set</b></div>
+        <div><span>Budget used</span><b id="cardUsage">–</b><progress id="usageBar" max="100" value="0" aria-label="Budget utilization"></progress></div>
+      </div>
+      <div class="grid">
+        <article><h2>Expense categories</h2><div class="chart-box"><canvas id="dashCategoryChart" aria-label="Expense categories"></canvas><p class="empty" hidden>No expenses this month.</p></div></article>
+        <article><h2>Six-month spending</h2><div class="chart-box"><canvas id="dashTrendChart" aria-label="Six-month spending"></canvas><p class="empty" hidden>No expenses to plot.</p></div></article>
+      </div>
+      <article><div class="section-head"><h2>Recent transactions</h2><button data-view="transactions">View history</button></div><div id="recentList"></div></article>
+    </section>
+    <section id="view-transactions" class="view" hidden>
+      <article><div class="section-head"><h2>Transaction history</h2><button id="exportBtn">Export CSV</button></div>
+        <div class="filters">
+          <label>Search <input type="search" id="searchInput" placeholder="Title or notes"></label>
+          <label>Category <select id="filterCategory"><option value="">All categories</option></select></label>
+          <label>Type <select id="filterType"><option value="">All types</option><option value="income">Income</option><option value="expense">Expense</option></select></label>
+          <label>From <input type="date" id="fromDate"></label>
+          <label>To <input type="date" id="toDate"></label>
+          <label>Sort by <select id="sortSelect"><option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option><option value="amount-desc">Highest amount</option><option value="amount-asc">Lowest amount</option></select></label>
+          <button id="clearFiltersBtn">Clear filters</button>
+        </div>
+        <p id="txSummary" class="muted"></p><div id="txList"></div>
+      </article>
+      <article class="section-head"><div><h2>Data management</h2><p class="muted">Clear all transactions and budgets from this browser.</p></div><button id="clearDataBtn" class="danger">Clear data</button></article>
+    </section>
+    <section id="view-budget" class="view" hidden>
+      <article><h2>Set budgets</h2><p class="muted">Limits apply to the selected month. Leave blank for no limit.</p>
+        <form id="budgetForm" novalidate>
+          <label class="budget-main">Monthly budget (₹)<input type="number" id="monthlyBudget" min="0" step="0.01"></label>
+          <h3>Category budgets</h3><div id="categoryBudgetInputs" class="filters"></div>
+          <p id="budgetError" class="error" role="alert"></p><button class="primary" type="submit">Save budgets</button>
+        </form>
+      </article>
+      <article><h2>Budget status</h2><div id="budgetStatus"></div></article>
+    </section>
+    <section id="view-analytics" class="view" hidden>
+      <div class="stats"><div><span>Highest spending category</span><b id="topCategory">–</b></div><div><span>Average daily expenses</span><b id="avgDaily">₹0</b></div><div><span>Vs. previous month</span><b id="monthChange">–</b></div></div>
+      <div class="grid">
+        <article><h2>Category spending</h2><div class="chart-box"><canvas id="categoryChart" aria-label="Category spending"></canvas><p class="empty" hidden>No expenses this month.</p></div></article>
+        <article><h2>Income vs. expenses</h2><div class="chart-box"><canvas id="monthlyChart" aria-label="Income and expense comparison"></canvas><p class="empty" hidden>No records to compare.</p></div></article>
+      </div>
+      <article><h2>Daily spending</h2><div class="chart-box"><canvas id="dailyChart" aria-label="Daily spending"></canvas><p class="empty" hidden>No expenses this month.</p></div></article>
+    </section>
+  </main>
+  <dialog id="txDialog" aria-labelledby="formTitle">
+    <form id="txForm" novalidate>
+      <h2 id="formTitle">Add expense</h2>
+      <input type="hidden" name="id"><input type="hidden" name="type">
+      <label>Title <input name="title" maxlength="60" required></label>
+      <label>Amount (₹) <input type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" required></label>
+      <label>Date <input type="date" name="date" required></label>
+      <label class="expense-only">Category <select name="category"></select></label>
+      <label class="expense-only">Payment method <select name="payment"></select></label>
+      <label>Notes <textarea name="notes" maxlength="200" rows="2"></textarea></label>
+      <p id="formError" class="error" role="alert"></p>
+      <div class="actions"><button type="button" id="cancelBtn">Cancel</button><button type="submit" class="primary">Save transaction</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+  <script src="storage.js"></script>
+  <script src="transactions.js"></script>
+  <script src="dashboard.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
